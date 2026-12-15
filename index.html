@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>مصاريفي — متابعة مصاريف البيت</title>
+  <meta name="description" content="تطبيق محلي لمتابعة مصاريف البيت باللغة العربية والجنيه المصري مع حفظ البيانات محلياً على جهازك فقط." />
+  <meta name="theme-color" content="#0f6242" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مصاريفي" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F5132'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z' fill='none' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M22 22v-3a5 5 0 0 1 5-5h14a3 3 0 0 1 3 3v5' fill='none' stroke='%23A7F3D0' stroke-width='3.5'/%3E%3Ccircle cx='40' cy='35' r='3.5' fill='%23A7F3D0'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 10.5A3.5 3.5 0 0 1 8.5 7h15A3.5 3.5 0 0 1 27 10.5v12a3.5 3.5 0 0 1-3.5 3.5h-15A3.5 3.5 0 0 1 5 22.5v-12Z" />
+              <path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h9A2.5 2.5 0 0 1 23 5.5V7" opacity="0.7" />
+              <rect x="20" y="14" width="7" height="5" rx="1.5" />
+              <circle cx="22.5" cy="16.5" r="0.8" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1>مصاريفي</h1>
+              <span class="privacy-badge" title="كل بياناتك مخزنة داخل متصفحك على هذا الجهاز فقط ولا تُرسل لأي خادم">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M8 1.5 13 3.5v4c0 3.2-2.1 5.8-5 7-2.9-1.2-5-3.8-5-7v-4l5-2Z" />
+                  <path d="m5.8 8.2 1.5 1.5 3-3.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                محفوظ عندك فقط
+              </span>
+            </div>
+            <p class="brand-subtitle">متابعة مصاريف البيت بسهولة • بالجنيه المصري</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="month-switcher" aria-label="اختيار الشهر">
+            <button type="button" class="icon-btn" id="prevMonthBtn" title="الشهر السابق" aria-label="الشهر السابق">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m8 5 5 5-5 5" />
+              </svg>
+            </button>
+            <button type="button" class="month-label-btn" id="currentMonthBtn" title="العودة للشهر الحالي">
+              <span id="activeMonthLabel">ديسمبر 2026</span>
+            </button>
+            <button type="button" class="icon-btn" id="nextMonthBtn" title="الشهر التالي" aria-label="الشهر التالي">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 5-5 5 5 5" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-secondary" id="openBudgetModalBtn">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3v14M13.5 6.5c0-1.4-1.6-2.5-3.5-2.5S6.5 5.1 6.5 6.5 8.1 9 10 9s3.5 1.1 3.5 2.5S11.9 14 10 14s-3.5-1.1-3.5-2.5" />
+            </svg>
+            <span>الميزانية</span>
+          </button>
+
+          <button type="button" class="icon-btn theme-btn" id="themeToggleBtn" title="تغيير المظهر (فاتح / داكن)" aria-label="تغيير المظهر">
+            <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="3.5" />
+              <path d="M10 2.5v1.5M10 16v1.5M3.5 10H2M18 10h-1.5M4.9 4.9 6 6M14 14l1.1 1.1M15.1 4.9 14 6M6 14l-1.1 1.1" />
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="openDataModalBtn" title="نسخة احتياطية وإدارة البيانات" aria-label="إدارة البيانات">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="10" cy="5.5" rx="6" ry="2.5" />
+              <path d="M4 5.5v4.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5.5" />
+              <path d="M4 10v4.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V10" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Dynamic Budget Alert Banner -->
+      <section id="budgetAlertBanner" class="budget-alert hidden" role="alert" aria-live="polite">
+        <div class="budget-alert-icon" id="budgetAlertIcon" aria-hidden="true"></div>
+        <div class="budget-alert-body">
+          <div class="budget-alert-title" id="budgetAlertTitle"></div>
+          <div class="budget-alert-desc" id="budgetAlertDesc"></div>
+        </div>
+        <button type="button" class="btn btn-sm budget-alert-action" id="adjustBudgetFromAlertBtn">تعديل الميزانية</button>
+      </section>
+
+      <!-- Hero Dashboard Grid: Quick Add (Start/Right in RTL) + Overview & Chart (End/Left in RTL) -->
+      <section class="dashboard-grid">
+        <!-- Quick Expense Entry Card -->
+        <aside class="card quick-add-card" aria-labelledby="quickAddHeading">
+          <div class="card-header">
+            <div>
+              <h2 id="quickAddHeading">تسجيل مصروف سريع</h2>
+              <p class="card-subtitle">سجل المبلغ والقسم في ثوانٍ</p>
+            </div>
+            <span class="shortcut-hint" title="اضغط Enter للحفظ بسرعة">سريع</span>
+          </div>
+
+          <form id="expenseForm" class="expense-form" novalidate>
+            <input type="hidden" id="editingExpenseId" value="" />
+
+            <!-- Amount Input -->
+            <div class="form-group">
+              <label for="amountInput" class="form-label">المبلغ</label>
+              <div class="amount-input-wrap">
+                <input
+                  type="number"
+                  id="amountInput"
+                  class="amount-input"
+                  inputmode="decimal"
+                  step="any"
+                  min="0.5"
+                  placeholder="0"
+                  required
+                  autocomplete="off"
+                />
+                <span class="currency-suffix">ج.م</span>
+              </div>
+              <div class="quick-amounts" aria-label="إضافة سريعة للمبلغ">
+                <button type="button" class="chip-btn" data-add-amount="20">+20</button>
+                <button type="button" class="chip-btn" data-add-amount="50">+50</button>
+                <button type="button" class="chip-btn" data-add-amount="100">+100</button>
+                <button type="button" class="chip-btn" data-add-amount="200">+200</button>
+                <button type="button" class="chip-btn" data-add-amount="500">+500</button>
+              </div>
+            </div>
+
+            <!-- Category Picker -->
+            <div class="form-group">
+              <span class="form-label">القسم</span>
+              <div class="category-grid" id="categoryPicker" role="radiogroup" aria-label="اختر القسم">
+                <!-- Populated by JS for consistent icons & colors -->
+              </div>
+            </div>
+
+            <!-- Note Input -->
+            <div class="form-group">
+              <label for="noteInput" class="form-label">
+                ملاحظة صغيرة <span class="optional-tag">(اختياري)</span>
+              </label>
+              <input
+                type="text"
+                id="noteInput"
+                class="text-input"
+                maxlength="80"
+                placeholder="مثال: طلبات البيت، أوبر، فاتورة كهرباء..."
+                autocomplete="off"
+              />
+            </div>
+
+            <!-- Date Input -->
+            <div class="form-group form-group-inline">
+              <label for="dateInput" class="form-label">التاريخ</label>
+              <input type="date" id="dateInput" class="date-input" required />
+            </div>
+
+            <div class="form-error hidden" id="formError" role="alert"></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block" id="submitExpenseBtn">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 4v12M4 10h12" />
+                </svg>
+                <span id="submitBtnText">إضافة المصروف</span>
+              </button>
+              <button type="button" class="btn btn-ghost hidden" id="cancelEditBtn">إلغاء التعديل</button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Monthly Summary & Charts Column -->
+        <div class="overview-column">
+          <!-- KPI Cards Row -->
+          <div class="kpi-grid">
+            <article class="card kpi-card kpi-primary">
+              <div class="kpi-top">
+                <span class="kpi-label">إجمالي مصاريف الشهر</span>
+                <span class="kpi-badge" id="txCountBadge">0 مصروف</span>
+              </div>
+              <div class="kpi-value" id="monthlyTotalValue">0 <small>ج.م</small></div>
+              <div class="kpi-meta" id="dailyAvgText">متوسط يومي: 0 ج.م</div>
+            </article>
+
+            <article class="card kpi-card kpi-budget">
+              <div class="kpi-top">
+                <span class="kpi-label">الميزانية الشهرية</span>
+                <button type="button" class="inline-edit-link" id="inlineEditBudgetBtn">تعديل</button>
+              </div>
+              <div class="kpi-budget-numbers">
+                <div class="kpi-value" id="remainingBudgetValue">0 <small>ج.م</small></div>
+                <span class="budget-status-pill" id="budgetStatusPill">غير محددة</span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="budgetProgressFill" style="width: 0%"></div>
+              </div>
+              <div class="kpi-meta" id="budgetProgressMeta">اضغط "تعديل" لتحديد ميزانية الشهر</div>
+            </article>
+
+            <article class="card kpi-card kpi-top-cat">
+              <div class="kpi-top">
+                <span class="kpi-label">أكثر قسم صرفاً</span>
+                <span class="kpi-share-badge" id="topCatPercent">—</span>
+              </div>
+              <div class="top-cat-content" id="topCategoryContent">
+                <div class="kpi-value">—</div>
+                <div class="kpi-meta">لا توجد مصاريف بعد</div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Chart Card: Where did the money go? -->
+          <section class="card chart-card" aria-labelledby="chartHeading">
+            <div class="card-header chart-header">
+              <div>
+                <h2 id="chartHeading">الفلوس راحت فين؟</h2>
+                <p class="card-subtitle" id="chartSubtitle">توزيع مصاريف الشهر حسب القسم</p>
+              </div>
+              <div class="segmented-control" role="tablist" aria-label="نوع الرسم البياني">
+                <button type="button" class="seg-btn active" data-chart-mode="categories" role="tab" aria-selected="true">حسب القسم</button>
+                <button type="button" class="seg-btn" data-chart-mode="daily" role="tab" aria-selected="false">أيام الشهر</button>
+              </div>
+            </div>
+
+            <!-- Categories Donut + Breakdown View -->
+            <div id="categoriesChartView" class="chart-body-categories">
+              <div class="donut-container">
+                <svg id="donutSvg" class="donut-svg" viewBox="0 0 220 220" role="img" aria-label="رسم بياني دائري لتوزيع المصاريف">
+                  <!-- Rendered dynamically -->
+                </svg>
+                <div class="donut-center" id="donutCenter">
+                  <span class="donut-center-label">الإجمالي</span>
+                  <strong class="donut-center-amount" id="donutCenterAmount">0 ج.م</strong>
+                  <span class="donut-center-sub" id="donutCenterSub">كل الأقسام</span>
+                </div>
+              </div>
+
+              <div class="category-breakdown-list" id="categoryBreakdownList">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Daily Spending Bar Chart View -->
+            <div id="dailyChartView" class="chart-body-daily hidden">
+              <div class="daily-chart-scroll">
+                <svg id="dailySvg" class="daily-svg" role="img" aria-label="رسم بياني للمصروفات اليومية خلال الشهر"></svg>
+              </div>
+              <div class="daily-chart-footer" id="dailyChartFooter"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Expense History List -->
+      <section class="card history-card" aria-labelledby="historyHeading">
+        <div class="history-header">
+          <div>
+            <h2 id="historyHeading">سجل المصاريف</h2>
+            <p class="card-subtitle" id="historySubtitle">كل مصاريف الشهر المحدد</p>
+          </div>
+
+          <div class="history-controls">
+            <div class="search-wrap">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.5" />
+                <path d="m13.5 13.5 3.5 3.5" />
+              </svg>
+              <input type="search" id="searchInput" class="search-input" placeholder="ابحث في الملاحظات..." aria-label="ابحث في الملاحظات" />
+            </div>
+
+            <select id="sortSelect" class="sort-select" aria-label="ترتيب المصاريف">
+              <option value="newest">الأحدث أولاً</option>
+              <option value="oldest">الأقدم أولاً</option>
+              <option value="highest">الأعلى مبلغاً</option>
+              <option value="lowest">الأقل مبلغاً</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="categoryFilterPills" role="tablist" aria-label="تصفية حسب القسم">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div id="expenseListContainer" class="expense-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Budget Settings Modal -->
+  <div id="budgetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="budgetModalTitle">إعدادات الميزانية الشهرية</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="budgetModal" aria-label="إغلاق">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 5l10 10M15 5 5 15" />
+          </svg>
+        </button>
+      </div>
+      <form id="budgetForm" class="modal-body">
+        <div class="form-group">
+          <label for="budgetAmountInput" class="form-label">الحد الأقصى لمصاريف الشهر (ج.م)</label>
+          <div class="amount-input-wrap">
+            <input type="number" id="budgetAmountInput" class="amount-input" min="0" step="50" placeholder="مثال: 8000" required />
+            <span class="currency-suffix">ج.م</span>
+          </div>
+          <p class="field-hint">اكتب 0 لو مش عايز تحدد سقف للميزانية حالياً.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="alertThresholdSelect" class="form-label">نبهني لما أوصل لنسبة</label>
+          <select id="alertThresholdSelect" class="text-input">
+            <option value="70">70% من الميزانية</option>
+            <option value="75">75% من الميزانية</option>
+            <option value="80" selected>80% من الميزانية (موصى به)</option>
+            <option value="85">85% من الميزانية</option>
+            <option value="90">90% من الميزانية</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">حفظ الميزانية</button>
+          <button type="button" class="btn btn-ghost" data-close-modal="budgetModal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Local Data Backup / Restore Modal -->
+  <div id="dataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="dataModalTitle">بياناتك محفوظة محلياً</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="dataModal" aria-label="إغلاق">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 5l10 10M15 5 5 15" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body data-modal-body">
+        <div class="privacy-callout">
+          <strong>خصوصية كاملة:</strong> كل المصاريف وإعدادات الميزانية محفوظة في مساحة التخزين المحلية على جهازك فقط (`localStorage`). لا يوجد أي اتصال بالإنترنت أو خوادم خارجية.
+        </div>
+
+        <div class="data-actions-grid">
+          <button type="button" class="btn btn-secondary" id="exportJsonBtn">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3v10m0 0-3.5-3.5M10 13l3.5-3.5M4 15.5h12" />
+            </svg>
+            تصدير نسخة احتياطية (JSON)
+          </button>
+
+          <label class="btn btn-secondary file-upload-btn">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 15.5h12" />
+            </svg>
+            استيراد نسخة احتياطية
+            <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+          </label>
+
+          <button type="button" class="btn btn-secondary" id="loadSampleDataBtn">
+            تجربة التطبيق ببيانات تجريبية
+          </button>
+
+          <button type="button" class="btn btn-danger-outline" id="clearAllDataBtn">
+            مسح كل البيانات نهائياً
+          </button>
+        </div>
+
+        <div class="ios-install-guide">
+          <strong>تثبيت كتطبيق على الآيفون (PWA):</strong>
+          <p>افتح الصفحة في <strong>Safari</strong> على الآيفون ← اضغط زر <strong>مشاركة</strong> ← اختر <strong>إضافة إلى الشاشة الرئيسية</strong>. هيشتغل معاك بأيقونة خاصة وبدون إنترنت.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Install Prompt Banner (shown only on iOS Safari outside standalone) -->
+  <div id="iosInstallBanner" class="ios-install-banner hidden" role="region" aria-label="تثبيت التطبيق على الآيفون">
+    <div class="ios-install-banner-text">
+      <strong>نزّل مصاريفي على شاشة الآيفون</strong>
+      <span>اضغط زر المشاركة في Safari ثم «إضافة إلى الشاشة الرئيسية»</span>
+    </div>
+    <button type="button" class="icon-btn" id="dismissIosBannerBtn" aria-label="إغلاق التنبيه">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M5 5l10 10M15 5 5 15" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button type="button" id="toastUndoBtn" class="toast-undo hidden">تراجع</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
